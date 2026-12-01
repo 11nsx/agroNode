@@ -1,0 +1,6 @@
+{
+  "name": "SISTEMA DE MONITORAMENTO REMOTO DE SOLO AGRÍCOLA COM SENSORES A LONGAS DISTÂNCIAS USANDO LORA E ESP32.",
+  "description": "Sistema de Monitoramento Remoto de Solo Agrícola com Sensores a Longas Distâncias usando LoRa SX1262 e ESP32 em topologia mesh com telemetria em tempo real e estimativa de economia de água.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
