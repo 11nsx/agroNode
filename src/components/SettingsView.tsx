@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sliders, Terminal, Database, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Sliders, Terminal, Database, CheckCircle2, AlertTriangle, Download } from 'lucide-react';
 import { CalibrationSettings, DatabaseStatusInfo } from '../types/soil';
 import { AreaPresetId, IRRIGATED_AREA_PRESETS } from '../services/waterSavingsService';
 
@@ -120,6 +120,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
       </div>
+
+      {typeof window !== 'undefined' && window.location.protocol !== 'file:' && (
+        <div className="rounded-xl bg-[#131a17] border border-[#222d27] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-semibold text-white">Arquivo Único Portátil (`index.html`)</h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Baixe uma cópia única em <code className="text-slate-300">.html</code> com toda a interface, imagens, Supabase e clima embutidos para abrir direto em qualquer navegador.
+            </p>
+          </div>
+          <a
+            href="/api/download-standalone"
+            download="agrolora-index.html"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Baixar index.html Único
+          </a>
+        </div>
+      )}
     </div>
   );
 };

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import dns from 'dns';
 dns.setDefaultResultOrder('ipv4first');
 import express, { type Request, type Response } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -1225,6 +1226,26 @@ async function startServer() {
       clearInterval(heartbeat);
       sseClients.delete(res);
     });
+  });
+
+  // Download self-contained single-file index.html
+  app.get('/api/download-standalone', (_req: Request, res: Response) => {
+    const standalonePath = path.resolve(__dirname, 'standalone', 'index.html');
+    const distHtmlPath = path.resolve(__dirname, 'dist', 'index.html');
+    const target = fs.existsSync(standalonePath)
+      ? standalonePath
+      : fs.existsSync(distHtmlPath)
+        ? distHtmlPath
+        : null;
+
+    if (!target) {
+      res.status(404).json({ error: 'Arquivo index.html único ainda não gerado.' });
+      return;
+    }
+
+    res.setHeader('Content-Disposition', 'attachment; filename="agrolora-index.html"');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.sendFile(target);
   });
 
   if (process.env.NODE_ENV !== 'production') {

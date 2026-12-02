@@ -60,6 +60,10 @@ let backendAvailableCache: boolean | null = null;
 
 async function isBackendAvailable(): Promise<boolean> {
   if (backendAvailableCache !== null) return backendAvailableCache;
+  if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
+    backendAvailableCache = false;
+    return false;
+  }
   try {
     const res = await fetch('/api/supabase/status', { method: 'GET' });
     const ct = res.headers.get('content-type') || '';
