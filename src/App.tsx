@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   CalibrationSettings,
   ComandoRegistro,
@@ -68,6 +68,8 @@ export function App() {
   // Telemetry & Supabase State
   const [readings, setReadings] = useState<SoilMoistureReading[]>([]);
   const [modules, setModules] = useState<ModuloInfo[]>([]);
+  const modulesRef = useRef<ModuloInfo[]>([]);
+  modulesRef.current = modules;
   const [commands, setCommands] = useState<ComandoRegistro[]>([]);
   const [dbStatus, setDbStatus] = useState<DatabaseStatusInfo>({ status: 'checking' });
 
@@ -188,9 +190,13 @@ export function App() {
 
   useEffect(() => {
     loadSupabaseAll(historyRange);
+    const timer = setInterval(() => {
+      loadSupabaseAll(historyRange);
+    }, 10000);
+    return () => clearInterval(timer);
   }, [historyRange, loadSupabaseAll]);
 
-  // Real-time SSE + Serial Listeners
+  // Real-time SSE / WebSocket + Serial Listeners (single persistent connection)
   useEffect(() => {
     const unsubStatus = serialManager.onStatusChange((status) => {
       setSerialStatus(status);
@@ -201,7 +207,7 @@ export function App() {
     });
 
     const unsubReading = serialManager.onReading((newReading) => {
-      const modId = modules[0]?.id ?? 1;
+      const modId = modulesRef.current[0]?.id ?? 1;
       const readingWithMod = { ...newReading, moduloId: modId };
       setReadings((prev) => [...prev.slice(-499), readingWithMod]);
       saveReadingToSupabase({ moisture: newReading.value, moduloId: modId });
@@ -239,7 +245,7 @@ export function App() {
       unsubReading();
       unsubSse();
     };
-  }, [modules]);
+  }, []);
 
   // Derived Maps & Insights
   const latestByModule = useMemo(() => {

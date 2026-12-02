@@ -64,4 +64,23 @@ O painel web (`server.ts`) e o Gateway Heltec V4 compartilham exatamente as mesm
 ```env
 SUPABASE_URL="https://seu-projeto.supabase.co"
 SUPABASE_ANON_KEY="sua-chave-publica"
+VITE_SUPABASE_URL="https://seu-projeto.supabase.co"
+VITE_SUPABASE_ANON_KEY="sua-chave-publica"
 ```
+
+---
+
+## 4. Como Rodar o Site Nativo no Navegador (Fora do AI Studio)
+
+O frontend foi preparado para funcionar **100% no navegador sem precisar de servidor Node/Express** (conecta direto ao Supabase via WebSockets/REST, consulta o Open-Meteo direto pelo navegador e roda o simulador ESP32 no próprio navegador):
+
+1. Crie um arquivo `.env` na raiz com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+2. Instale as dependências: `npm install`
+3. Escolha como rodar:
+   - **Desenvolvimento direto no navegador**: `npm run dev:client`
+   - **Gerar build estático para hospedar em qualquer lugar** (Vercel, Netlify, GitHub Pages, Cloudflare Pages ou abrir via `npx vite preview`):
+     ```bash
+     npm run build
+     ```
+     A pasta `dist/` gerada é totalmente estática e funciona nativamente no navegador.
+
