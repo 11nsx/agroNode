@@ -1228,40 +1228,27 @@ async function startServer() {
     });
   });
 
-  // Download self-contained single-file index.html
+  // Download pure native single-file index.html
   app.get('/api/download-standalone', (_req: Request, res: Response) => {
-    const standalonePath = path.resolve(__dirname, 'standalone', 'index.html');
-    const distHtmlPath = path.resolve(__dirname, 'dist', 'index.html');
-    const target = fs.existsSync(standalonePath)
-      ? standalonePath
-      : fs.existsSync(distHtmlPath)
-        ? distHtmlPath
-        : null;
-
-    if (!target) {
-      res.status(404).json({ error: 'Arquivo index.html único ainda não gerado.' });
+    const rootHtml = path.resolve(__dirname, 'index.html');
+    if (!fs.existsSync(rootHtml)) {
+      res.status(404).json({ error: 'Arquivo index.html não encontrado.' });
       return;
     }
-
-    res.setHeader('Content-Disposition', 'attachment; filename="agrolora-index.html"');
+    res.setHeader('Content-Disposition', 'attachment; filename="index.html"');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.sendFile(target);
+    res.sendFile(rootHtml);
   });
 
-  if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
-  }
+  // Serve pure native index.html directly (zero build required)
+  const rootHtmlPath = path.resolve(__dirname, 'index.html');
+  app.get('/', (_req: Request, res: Response) => {
+    res.sendFile(rootHtmlPath);
+  });
+  app.use('/assets', express.static(path.resolve(__dirname, 'public', 'assets')));
+  app.get('*', (_req: Request, res: Response) => {
+    res.sendFile(rootHtmlPath);
+  });
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor rodando em http://0.0.0.0:${PORT}`);
